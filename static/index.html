@@ -7,7 +7,7 @@
     <title>This is my Server</title>
 
     <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-    <link rel="stylesheet" href="/static/style.css?v=20261017-scroll" />
+    <link rel="stylesheet" href="/static/style.css?v=storage-overview" />
   </head>
 
   <body>
@@ -277,6 +277,14 @@
             </div>
           </div>
 
+          <section class="storage-overview" aria-labelledby="storageTitle">
+            <div class="storage-heading">
+              <h3 id="storageTitle">Storage Overview</h3>
+              <span class="storage-caption">Physical disks and volumes</span>
+            </div>
+            <div id="storageContent" aria-live="polite">Open File System to load storage.</div>
+          </section>
+
           <div class="filesystem-layout">
 
             <div
@@ -334,6 +342,6 @@
     </main>
   </div>
 
-  <script src="/static/app.js?v=20261017-scroll"></script>
+  <script src="/static/app.js?v=storage-overview"></script>
 </body>
 </html>

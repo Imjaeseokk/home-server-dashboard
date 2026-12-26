@@ -648,6 +648,88 @@ h2 {
     gap: 16px;
 }
 
+.storage-overview {
+  margin-bottom: 24px;
+  min-width: 0;
+}
+
+.storage-heading,
+.storage-disk-heading,
+.storage-volume-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.storage-heading h3 {
+  margin: 0;
+  font-size: var(--item-size);
+}
+
+.storage-caption,
+.storage-disk-heading span {
+  color: var(--text-secondary);
+  font-size: var(--support-size);
+  overflow-wrap: anywhere;
+}
+
+.storage-disk {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.storage-volumes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 10px;
+  margin-top: 10px;
+  padding-left: 12px;
+  border-left: 2px solid var(--accent);
+}
+
+.storage-volume {
+  min-width: 0;
+  padding: 14px;
+}
+
+.storage-volume-title {
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+
+.storage-badge {
+  color: var(--text-secondary);
+  background: var(--accent-soft);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: var(--meta-size);
+}
+
+.storage-amounts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 12px 0;
+}
+
+.storage-amounts dt {
+  color: var(--text-muted);
+  font-size: var(--meta-size);
+}
+
+.storage-amounts dd {
+  margin: 0;
+  font-size: var(--support-size);
+  overflow-wrap: anywhere;
+}
+
+.storage-volume .progress-track {
+  margin-top: 6px;
+}
+
 .filesystem-tree,
 .filesystem-detail {
     min-width: 0;

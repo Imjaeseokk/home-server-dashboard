@@ -9,6 +9,7 @@ from pathlib import Path
 
 from app.system_metrics import get_system_metrics
 from app.service_monitor import get_listening_services
+from app.storage import get_storage
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 STATIC_DIR = BASE_DIR / "static"
@@ -70,6 +71,11 @@ def health():
 @app.get("/api/system")
 def system_metrics():
     return get_system_metrics()
+
+
+@app.get("/api/storage")
+def storage():
+    return get_storage()
 
 @app.get("/api/services")
 def services():

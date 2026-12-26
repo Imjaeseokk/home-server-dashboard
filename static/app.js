@@ -35,9 +35,91 @@ function initSidebarNavigation() {
       });
 
       document.querySelector(".dashboard-scroll").scrollTop = 0;
+      if (targetView === "filesystem") loadStorage();
     });
   });
 }
+
+let storageLoading = false;
+
+function formatStorageBytes(bytes) {
+  if (bytes == null) return "—";
+  const units = ["B", "KiB", "MiB", "GiB", "TiB", "PiB"];
+  let value = bytes;
+  let unit = 0;
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024;
+    unit++;
+  }
+  return `${value.toFixed(unit ? 1 : 0)} ${units[unit]}`;
+}
+
+async function loadStorage() {
+  if (storageLoading) return;
+  const container = document.getElementById("storageContent");
+  if (!container) return;
+  storageLoading = true;
+  try {
+    const response = await fetch("/api/storage");
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    if (!data.available) {
+      container.textContent = data.message || "Storage inventory unavailable.";
+      return;
+    }
+    if (!data.disks.length) {
+      container.textContent = "No physical disks found.";
+      return;
+    }
+    container.innerHTML = data.disks.map(disk => {
+      const volumes = data.volumes.filter(volume => volume.disk_ids.includes(disk.id));
+      return `<div class="storage-disk">
+        <div class="storage-disk-heading">
+          <strong>${escapeHtml(disk.name)} · ${escapeHtml(disk.media_type)}</strong>
+          <span>${escapeHtml(disk.model || disk.device)} · ${formatStorageBytes(disk.size_bytes)}</span>
+        </div>
+        <div class="storage-volumes">${volumes.length
+          ? volumes.map(volume => renderStorageVolume(volume, data.disks)).join("")
+          : '<span class="storage-caption">No volumes detected</span>'}</div>
+      </div>`;
+    }).join("");
+  } catch (error) {
+    container.textContent = "Failed to load storage inventory.";
+  } finally {
+    storageLoading = false;
+  }
+}
+
+function renderStorageVolume(volume, disks) {
+  const percent = volume.usage_percent == null ? null : Math.min(100, Math.max(0, Number(volume.usage_percent)));
+  const state = percent >= 90 ? "danger" : percent >= 75 ? "warning" : "";
+  const shared = volume.disk_ids.length > 1
+    ? disks.filter(disk => volume.disk_ids.includes(disk.id)).map(disk => disk.name).join(", ")
+    : "";
+  const kind = volume.type === "part" ? "Partition" :
+    volume.type === "disk" ? "Disk filesystem" : `Logical volume · ${volume.type || "unknown"}`;
+  return `<article class="storage-volume surface-item">
+    <div class="storage-volume-title"><strong>${escapeHtml(volume.name)}</strong>
+      <span class="storage-badge">${escapeHtml(volume.media_type)}</span></div>
+    <div class="storage-caption">${escapeHtml(kind)} · ${escapeHtml(volume.device)} · ${escapeHtml(volume.filesystem || "No filesystem")}</div>
+    ${shared ? `<div class="storage-caption">Shared across · ${escapeHtml(shared)}</div>` : ""}
+    <div class="storage-caption">Mount point · ${escapeHtml(volume.mountpoint || "Unmounted")}</div>
+    <dl class="storage-amounts">
+      <div><dt>Total</dt><dd>${formatStorageBytes(volume.total_bytes)}</dd></div>
+      <div><dt>Used</dt><dd>${formatStorageBytes(volume.used_bytes)}</dd></div>
+      <div><dt>Available</dt><dd>${formatStorageBytes(volume.available_bytes)}</dd></div>
+    </dl>
+    ${percent == null ? '<div class="storage-caption">Usage unavailable</div>' :
+      `<div class="storage-caption">${percent.toFixed(1)}% used</div>
+      <div class="progress-track" role="progressbar" aria-label="Volume usage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}">
+        <div class="progress-bar ${state}" style="width:${percent}%"></div>
+      </div>`}
+  </article>`;
+}
+
+setInterval(() => {
+  if (document.querySelector('.dashboard-view.active[data-view="filesystem"]')) loadStorage();
+}, 30000);
 
 async function fetchSystemMetrics() {
   const response = await fetch("/api/system");

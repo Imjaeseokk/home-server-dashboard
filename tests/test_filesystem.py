@@ -67,7 +67,12 @@ class FilesystemVisibilityTests(unittest.TestCase):
         outside.mkdir()
         visible = self.root / "src"
         visible.mkdir()
-        (self.root / "git-alias").symlink_to(hidden, target_is_directory=True)
+        try:
+            (self.root / "git-alias").symlink_to(hidden, target_is_directory=True)
+        except OSError as error:
+            if getattr(error, "winerror", None) == 1314:
+                self.skipTest("Windows symlink creation privilege is unavailable")
+            raise
         (self.root / "outside-alias").symlink_to(outside, target_is_directory=True)
         (self.root / "source-alias").symlink_to(visible, target_is_directory=True)
         (self.root / "loop").symlink_to("loop")
