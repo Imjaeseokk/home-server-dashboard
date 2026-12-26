@@ -41,6 +41,12 @@ function initSidebarNavigation() {
 }
 
 let storageLoading = false;
+const SMALL_UNMOUNTED_VOLUME_BYTES = 1024 ** 3;
+
+function isVisibleStorageVolume(volume) {
+  return volume.mounted || volume.mountpoint != null || volume.type !== "part" ||
+    volume.total_bytes == null || volume.total_bytes >= SMALL_UNMOUNTED_VOLUME_BYTES;
+}
 
 function formatStorageBytes(bytes) {
   if (bytes == null) return "—";
@@ -72,11 +78,12 @@ async function loadStorage() {
       return;
     }
     container.innerHTML = data.disks.map(disk => {
-      const volumes = data.volumes.filter(volume => volume.disk_ids.includes(disk.id));
+      const volumes = data.volumes.filter(volume =>
+        volume.disk_ids.includes(disk.id) && isVisibleStorageVolume(volume));
       return `<div class="storage-disk">
         <div class="storage-disk-heading">
           <strong>${escapeHtml(disk.name)} · ${escapeHtml(disk.media_type)}</strong>
-          <span>${escapeHtml(disk.model || disk.device)} · ${formatStorageBytes(disk.size_bytes)}</span>
+          <span>${formatStorageBytes(disk.size_bytes)}</span>
         </div>
         <div class="storage-volumes">${volumes.length
           ? volumes.map(volume => renderStorageVolume(volume, data.disks)).join("")
@@ -96,12 +103,10 @@ function renderStorageVolume(volume, disks) {
   const shared = volume.disk_ids.length > 1
     ? disks.filter(disk => volume.disk_ids.includes(disk.id)).map(disk => disk.name).join(", ")
     : "";
-  const kind = volume.type === "part" ? "Partition" :
-    volume.type === "disk" ? "Disk filesystem" : `Logical volume · ${volume.type || "unknown"}`;
   return `<article class="storage-volume surface-item">
     <div class="storage-volume-title"><strong>${escapeHtml(volume.name)}</strong>
       <span class="storage-badge">${escapeHtml(volume.media_type)}</span></div>
-    <div class="storage-caption">${escapeHtml(kind)} · ${escapeHtml(volume.device)} · ${escapeHtml(volume.filesystem || "No filesystem")}</div>
+    <div class="storage-caption">${escapeHtml(volume.device)}</div>
     ${shared ? `<div class="storage-caption">Shared across · ${escapeHtml(shared)}</div>` : ""}
     <div class="storage-caption">Mount point · ${escapeHtml(volume.mountpoint || "Unmounted")}</div>
     <dl class="storage-amounts">

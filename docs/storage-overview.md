@@ -4,6 +4,10 @@ The File System view displays physical disks and their associated partitions or
 logical volumes. A logical volume spanning multiple disks appears under each
 disk and identifies its shared backing disks.
 
+The overview hides unmounted partitions smaller than 1 GiB. They remain
+available in the API response. Disk models and filesystem types are omitted
+from the cards.
+
 ## API
 
 `GET /api/storage` returns `available`, `disks`, and `volumes`. Disk IDs
